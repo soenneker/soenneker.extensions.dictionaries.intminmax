@@ -25,12 +25,21 @@ public static class DictionaryIntMinMaxExtension
         if (value is null || value.Count == 0)
             return new MinMax { Min = 0, Max = 0 };
 
-        decimal min = 0m;
-        decimal max = 0m;
+        using Dictionary<int, MinMax>.Enumerator entries = value.GetEnumerator();
+        entries.MoveNext();
+        MinMax first = entries.Current.Value;
+        decimal min = first.Min;
+        decimal max = first.Max;
 
-        foreach (KeyValuePair<int, MinMax> entry in value)
+        // Keep the sign and scale produced by the original zero-seeded sum.
+        if (min == 0m)
+            min = 0m + min;
+        if (max == 0m)
+            max = 0m + max;
+
+        while (entries.MoveNext())
         {
-            MinMax mm = entry.Value;
+            MinMax mm = entries.Current.Value;
             min += mm.Min;
             max += mm.Max;
         }

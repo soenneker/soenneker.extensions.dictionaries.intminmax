@@ -67,4 +67,23 @@ public sealed class DictionaryIntMinMaxExtensionTests : UnitTest
         second.Min.Should().Be(0);
         second.Max.Should().Be(0);
     }
+
+    [Test]
+    public void Single_value_preserves_zero_sign_and_scale_after_removal()
+    {
+        foreach (byte scale in new byte[] { 0, 2, 28 })
+        {
+            decimal negativeZero = new decimal(0, 0, 0, true, scale);
+            var values = new Dictionary<int, MinMax>
+            {
+                [0] = new MinMax { Min = 1m, Max = 2m },
+                [1] = new MinMax { Min = negativeZero, Max = 1.000m }
+            };
+            values.Remove(0);
+
+            MinMax result = values.ToAverageMinMax();
+            decimal.GetBits(result.Min).Should().Equal(decimal.GetBits(0m + negativeZero));
+            decimal.GetBits(result.Max).Should().Equal(decimal.GetBits(1.000m));
+        }
+    }
 }
