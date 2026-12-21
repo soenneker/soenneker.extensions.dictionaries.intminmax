@@ -37,8 +37,11 @@ public static class DictionaryIntMinMaxExtension
 
         int count = value.Count;
 
-        min /= count;
-        max /= count;
+        if (count > 1)
+        {
+            min /= count;
+            max /= count;
+        }
 
         if (roundingDigits.HasValue)
         {
